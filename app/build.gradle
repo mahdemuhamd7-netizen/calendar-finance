@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.calendar.finance'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.calendar.finance'
+        minSdk 26
+        // shortcut: 34 avoids forced edge-to-edge, raise it and handle insets before publishing on Google Play
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.0.$versionCode"
+    }
+    signingConfigs {
+        // shortcut: key and password live in the repo so every build can update the last one, use a private key before publishing on a store
+        sideload {
+            storeFile file('sideload.keystore')
+            storePassword 'android'
+            keyAlias 'sideload'
+            keyPassword 'android'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.sideload } }
+}

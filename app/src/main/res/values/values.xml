@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">التقويم والمصروفات</string>
+    <color name="teal">#0D9488</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/teal</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+</resources>

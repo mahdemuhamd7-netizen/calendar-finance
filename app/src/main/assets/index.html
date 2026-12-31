@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جدول التقويم والمصروفات والإيرادات</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* ضمان الخلفية البيضاء النقية والسوداء النقية */
+        html.light body {
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        html.dark body {
+            background-color: #000000;
+            color: #f8fafc;
+        }
+        /* تحسين مظهر شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.8);
+        }
+        /* إخفاء أسهم حقول الأرقام لتصميم أنظف */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 dark:bg-black dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي -->
+    <header class="bg-white dark:bg-black shadow-sm border-b border-slate-200 dark:border-zinc-800 sticky top-0 z-30 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-teal-500/20 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-xl font-bold text-slate-900 dark:text-white leading-tight truncate">جدول التقويم والمصروفات والإيرادات</h1>
+                    <p id="header-today-full" class="text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 font-medium mt-0.5 truncate"></p>
+                </div>
+            </div>
+
+            <!-- زر واضح وبارز للتبديل بين الخلفية البيضاء النقية والسوداء النقية -->
+            <button id="theme-toggle" type="button" aria-label="تبديل لون الخلفية" class="px-3 sm:px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-slate-900 dark:text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer shrink-0 shadow-sm">
+                <svg id="sun-icon" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <svg id="moon-icon" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+                <span id="theme-toggle-text">خلفية سوداء</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+        <!-- شريط التنقل بين الأشهر وعنوان الشهر -->
+        <section class="bg-white dark:bg-zinc-950 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-zinc-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+            <div>
+                <h2 id="current-month-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">--</h2>
+                <p id="current-hijri-month" class="text-sm text-teal-700 dark:text-teal-400 font-semibold mt-0.5">--</p>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-center">
+                <button id="prev-month" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-slate-800 dark:text-zinc-100 text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                    <span class="hidden sm:inline">الشهر السابق</span>
+                </button>
+
+                <button id="today-btn" type="button" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm shadow-teal-600/20 transition-all cursor-pointer">
+                    اليوم
+                </button>
+
+                <button id="next-month" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-slate-800 dark:text-zinc-100 text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer">
+                    <span class="hidden sm:inline">الشهر التالي</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- حاوية الجدول الشهري (5 أعمدة بالضبط) -->
+        <section class="bg-white dark:bg-zinc-950 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-colors">
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 text-slate-800 dark:text-zinc-100 text-xs sm:text-sm font-bold">
+                            <th class="py-3.5 px-3 sm:px-5 whitespace-nowrap">اليوم</th>
+                            <th class="py-3.5 px-3 sm:px-5 whitespace-nowrap">التاريخ الميلادي</th>
+                            <th class="py-3.5 px-3 sm:px-5 whitespace-nowrap">التاريخ الهجري</th>
+                            <th class="py-3.5 px-3 sm:px-5 whitespace-nowrap text-rose-700 dark:text-rose-400">مبلغ المصروفات</th>
+                            <th class="py-3.5 px-3 sm:px-5 whitespace-nowrap text-emerald-700 dark:text-emerald-400">مبلغ الإيرادات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="calendar-table-body" class="divide-y divide-slate-200/80 dark:divide-zinc-800/80 text-sm">
+                        <!-- يتم توليد الصفوف بواسطة JavaScript فور تحميل الصفحة -->
+                    </tbody>
+                    <tfoot class="bg-slate-100 dark:bg-zinc-900 border-t-2 border-slate-300 dark:border-zinc-700 font-bold text-sm">
+                        <tr>
+                            <td colspan="3" class="py-4 px-4 sm:px-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-slate-900 dark:text-white text-sm sm:text-base">إجمالي الشهر المعروض</span>
+                                    <span id="net-balance-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-slate-200 text-slate-900 dark:bg-zinc-800 dark:text-white transition-colors">
+                                        <span>صافي الرصيد:</span>
+                                        <span id="monthly-net-balance" dir="ltr">0</span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-3 sm:px-5 text-rose-700 dark:text-rose-400 whitespace-nowrap text-base" dir="ltr">
+                                <span id="monthly-total-expenses">0</span>
+                            </td>
+                            <td class="py-4 px-3 sm:px-5 text-emerald-700 dark:text-emerald-400 whitespace-nowrap text-base" dir="ltr">
+                                <span id="monthly-total-revenues">0</span>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="py-4 text-center text-xs text-slate-500 dark:text-zinc-500">
+        يتم حفظ جميع المصروفات والإيرادات ولون الخلفية تلقائياً على جهازك
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. الثوابت الأساسية للأسماء العربية
+        // ==========================================
+        const GREGORIAN_MONTHS = [
+            "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+        ];
+        const HIJRI_MONTHS = [
+            "محرم", "صفر", "ربيع الأول", "ربيع الآخر",
+            "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان",
+            "رمضان", "شوال", "ذو القعدة", "ذو الحجة"
+        ];
+        const WEEKDAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+        const STORAGE_KEY = "arabic_calendar_finance_data_v1";
+        const THEME_KEY = "arabic_calendar_theme_v1";
+
+        // ==========================================
+        // 2. حالة التطبيق
+        // ==========================================
+        const today = new Date();
+        let currentYear = today.getFullYear();
+        let currentMonth = today.getMonth();
+        let financeData = loadFinanceData();
+
+        // ==========================================
+        // 3. دوال التخزين المحلي (localStorage)
+        // ==========================================
+        function loadFinanceData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (err) {
+                return {};
+            }
+        }
+
+        function saveFinanceData(data) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (err) {
+                // تجاهل في حال عدم توفر التخزين
+            }
+        }
+
+        // تنسيق مفتاح التاريخ الميلادي (YYYY-MM-DD)
+        function formatDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+
+        // تنسيق الأرقام بفواصل الألوف
+        function formatNumber(num) {
+            return Number(num || 0).toLocaleString("en-US", {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // ==========================================
+        // 4. خوارزمية الكويت الرياضية لتحويل الميلادي إلى هجري (خطة احتياطية مضمونة 100%)
+        // ==========================================
+        function gregorianToHijriKuwaiti(date) {
+            let day = date.getDate();
+            let month = date.getMonth();
+            let year = date.getFullYear();
+
+            let m = month + 1;
+            let y = year;
+            if (m < 3) {
+                y -= 1;
+                m += 12;
+            }
+
+            let a = Math.floor(y / 100);
+            let b = 2 - a + Math.floor(a / 4);
+            if (y < 1583) b = 0;
+            if (y === 1582) {
+                if (m > 10) b = -10;
+                if (m === 10) {
+                    b = 0;
+                    if (day > 4) b = -10;
+                }
+            }
+
+            const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524;
+
+            let iYear = 10631 / 30;
+            let epochAstro = 1948084;
+            let shift1 = 8.01 / 60;
+
+            let z = jd - epochAstro;
+            let cyc = Math.floor(z / 10631);
+            z = z - 10631 * cyc;
+            let j = Math.floor((z - shift1) / iYear);
+            let iy = 30 * cyc + j;
+            z = z - Math.floor(j * iYear + shift1);
+            let im = Math.floor((z + 28.5001) / 29.5);
+            if (im === 13) im = 12;
+            let id = z - Math.floor(29.5001 * im - 29);
+
+            return {
+                day: id,
+                month: im - 1,
+                monthName: HIJRI_MONTHS[im - 1] || HIJRI_MONTHS[0],
+                year: iy
+            };
+        }
+
+        // الحصول على التاريخ الهجري باستخدام Intl.DateTimeFormat مع بدائل وخطة احتياطية
+        function getHijriDateString(date) {
+            try {
+                const formatted = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }).format(date);
+                if (formatted && formatted.trim().length > 0 && !formatted.includes("undefined")) {
+                    return formatted.includes("هـ") ? formatted : `${formatted} هـ`;
+                }
+            } catch (e) {}
+
+            try {
+                const formattedIQ = new Intl.DateTimeFormat("ar-IQ-u-ca-islamic", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }).format(date);
+                if (formattedIQ && formattedIQ.trim().length > 0 && !formattedIQ.includes("undefined")) {
+                    return formattedIQ.includes("هـ") ? formattedIQ : `${formattedIQ} هـ`;
+                }
+            } catch (e) {}
+
+            const h = gregorianToHijriKuwaiti(date);
+            return `${h.day} ${h.monthName} ${h.year} هـ`;
+        }
+
+        // الحصول على اسم الشهر الهجري والسنة فقط
+        function getHijriMonthYear(date) {
+            try {
+                const formatted = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", {
+                    month: "long",
+                    year: "numeric"
+                }).format(date);
+                if (formatted && formatted.trim().length > 0 && !formatted.includes("undefined")) {
+                    return formatted.includes("هـ") ? formatted : `${formatted} هـ`;
+                }
+            } catch (e) {}
+
+            const h = gregorianToHijriKuwaiti(date);
+            return `${h.monthName} ${h.year} هـ`;
+        }
+
+        // ==========================================
+        // 5. تحديث الإجماليات وصافي الرصيد فورياً
+        // ==========================================
+        function updateMonthlyTotals() {
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            let totalExpenses = 0;
+            let totalRevenues = 0;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(currentYear, currentMonth, day);
+                const dateKey = formatDateKey(dateObj);
+                const entry = financeData[dateKey];
+                if (entry) {
+                    totalExpenses += parseFloat(entry.expense) || 0;
+                    totalRevenues += parseFloat(entry.revenue) || 0;
+                }
+            }
+
+            const netBalance = totalRevenues - totalExpenses;
+
+            document.getElementById("monthly-total-expenses").textContent = formatNumber(totalExpenses);
+            document.getElementById("monthly-total-revenues").textContent = formatNumber(totalRevenues);
+            document.getElementById("monthly-net-balance").textContent = formatNumber(netBalance);
+
+            const netBadge = document.getElementById("net-balance-badge");
+            if (netBalance > 0) {
+                netBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors";
+            } else if (netBalance < 0) {
+                netBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-colors";
+            } else {
+                netBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-slate-200 text-slate-900 dark:bg-zinc-800 dark:text-white border border-slate-300 dark:border-zinc-700 transition-colors";
+            }
+        }
+
+        // ==========================================
+        // 6. رسم عنوان الشهر وجدول الأيام الكامل
+        // ==========================================
+        function updateMonthHeader() {
+            document.getElementById("current-month-title").textContent = `${GREGORIAN_MONTHS[currentMonth]} ${currentYear}`;
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const hijriStart = getHijriMonthYear(firstDay);
+            const hijriEnd = getHijriMonthYear(lastDay);
+
+            const hijriLabel = hijriStart === hijriEnd
+                ? `الموافق هجرياً: ${hijriStart}`
+                : `الموافق هجرياً: ${hijriStart} - ${hijriEnd}`;
+
+            document.getElementById("current-hijri-month").textContent = hijriLabel;
+        }
+
+        function renderTable() {
+            updateMonthHeader();
+
+            const tbody = document.getElementById("calendar-table-body");
+            tbody.innerHTML = "";
+
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const todayKey = formatDateKey(today);
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(currentYear, currentMonth, day);
+                const dateKey = formatDateKey(dateObj);
+                const dayName = WEEKDAYS_AR[dateObj.getDay()];
+                const gregorianStr = `${day} ${GREGORIAN_MONTHS[currentMonth]} ${currentYear}`;
+                const hijriStr = getHijriDateString(dateObj);
+                const isToday = dateKey === todayKey;
+                const isFriday = dateObj.getDay() === 5;
+
+                const entry = financeData[dateKey] || {};
+                const expenseVal = entry.expense !== undefined ? entry.expense : "";
+                const revenueVal = entry.revenue !== undefined ? entry.revenue : "";
+
+                const tr = document.createElement("tr");
+                tr.className = `transition-colors ${
+                    isToday
+                        ? "bg-teal-50 dark:bg-teal-950/60 font-bold text-teal-950 dark:text-teal-100 ring-1 ring-inset ring-teal-400 dark:ring-teal-600"
+                        : isFriday
+                            ? "bg-rose-50/40 dark:bg-rose-950/20 hover:bg-rose-50/70 dark:hover:bg-rose-950/40"
+                            : "bg-white dark:bg-black hover:bg-slate-50 dark:hover:bg-zinc-900/70"
+                }`;
+
+                tr.innerHTML = `
+                    <td class="py-3 px-3 sm:px-5 whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="${isFriday && !isToday ? 'text-rose-600 dark:text-rose-400 font-semibold' : ''}">${dayName}</span>
+                            ${isToday ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-600 text-white shadow-sm">اليوم</span>' : ''}
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 sm:px-5 whitespace-nowrap">${gregorianStr}</td>
+                    <td class="py-3 px-3 sm:px-5 whitespace-nowrap ${isToday ? 'text-teal-800 dark:text-teal-200' : 'text-slate-600 dark:text-zinc-300'}">${hijriStr}</td>
+                    <td class="py-2 px-3 sm:px-4 whitespace-nowrap min-w-[130px]">
+                        <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="0"
+                            value="${expenseVal}"
+                            data-date="${dateKey}"
+                            data-type="expense"
+                            aria-label="مبلغ المصروفات ليوم ${gregorianStr}"
+                            class="finance-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-rose-700 dark:text-rose-400 placeholder-slate-400 dark:placeholder-zinc-600 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all text-left"
+                            dir="ltr"
+                        />
+                    </td>
+                    <td class="py-2 px-3 sm:px-4 whitespace-nowrap min-w-[130px]">
+                        <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="0"
+                            value="${revenueVal}"
+                            data-date="${dateKey}"
+                            data-type="revenue"
+                            aria-label="مبلغ الإيرادات ليوم ${gregorianStr}"
+                            class="finance-input w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-400 placeholder-slate-400 dark:placeholder-zinc-600 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all text-left"
+                            dir="ltr"
+                        />
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            }
+
+            // ربط أحداث الإدخال للحفظ التلقائي والتحديث الفوري
+            tbody.querySelectorAll(".finance-input").forEach(input => {
+                input.addEventListener("input", (e) => {
+                    const key = e.target.dataset.date;
+                    const type = e.target.dataset.type;
+                    const val = e.target.value;
+
+                    if (!financeData[key]) {
+                        financeData[key] = {};
+                    }
+
+                    if (val === "") {
+                        delete financeData[key][type];
+                        if (Object.keys(financeData[key]).length === 0) {
+                            delete financeData[key];
+                        }
+                    } else {
+                        financeData[key][type] = parseFloat(val) || 0;
+                    }
+
+                    saveFinanceData(financeData);
+                    updateMonthlyTotals();
+                });
+            });
+
+            updateMonthlyTotals();
+        }
+
+        // ==========================================
+        // 7. أزرار التنقل والتبديل بين الأبيض والأسود النقي
+        // ==========================================
+        function setupControls() {
+            document.getElementById("prev-month").addEventListener("click", () => {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                renderTable();
+            });
+
+            document.getElementById("next-month").addEventListener("click", () => {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                renderTable();
+            });
+
+            document.getElementById("today-btn").addEventListener("click", () => {
+                const now = new Date();
+                currentYear = now.getFullYear();
+                currentMonth = now.getMonth();
+                renderTable();
+            });
+
+            // التبديل بين الخلفية البيضاء النقية (#ffffff) والسوداء النقية (#000000)
+            const themeToggle = document.getElementById("theme-toggle");
+            const themeToggleText = document.getElementById("theme-toggle-text");
+            const sunIcon = document.getElementById("sun-icon");
+            const moonIcon = document.getElementById("moon-icon");
+
+            function applyTheme(isDark) {
+                if (isDark) {
+                    document.documentElement.classList.remove("light");
+                    document.documentElement.classList.add("dark");
+                    sunIcon.classList.remove("hidden");
+                    moonIcon.classList.add("hidden");
+                    themeToggleText.textContent = "خلفية بيضاء";
+                } else {
+                    document.documentElement.classList.remove("dark");
+                    document.documentElement.classList.add("light");
+                    sunIcon.classList.add("hidden");
+                    moonIcon.classList.remove("hidden");
+                    themeToggleText.textContent = "خلفية سوداء";
+                }
+            }
+
+            let savedTheme = "light";
+            try {
+                savedTheme = localStorage.getItem(THEME_KEY) || "light";
+            } catch (e) {}
+            applyTheme(savedTheme === "dark");
+
+            themeToggle.addEventListener("click", () => {
+                const isDark = !document.documentElement.classList.contains("dark");
+                applyTheme(isDark);
+                try {
+                    localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+                } catch (e) {}
+            });
+        }
+
+        // ==========================================
+        // 8. تشغيل التطبيق فور تحميل الصفحة
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            const todayName = WEEKDAYS_AR[today.getDay()];
+            const todayHijri = getHijriDateString(today);
+            document.getElementById("header-today-full").textContent =
+                `${todayName}، ${today.getDate()} ${GREGORIAN_MONTHS[today.getMonth()]} ${today.getFullYear()} | ${todayHijri}`;
+
+            setupControls();
+            renderTable();
+        });
+
+        // التطبيق يبقى مفتوحاً في الخلفية: حدّث "اليوم" إذا تغيّر التاريخ
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && formatDateKey(new Date()) !== formatDateKey(today)) location.reload();
+        });
+    </script>
+
+</body></html>
